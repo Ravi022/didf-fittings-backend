@@ -1,0 +1,1197 @@
+{
+ "gasket_rates": [
+  {
+   "dn": 40,
+   "rate": 35
+  },
+  {
+   "dn": 50,
+   "rate": 35
+  },
+  {
+   "dn": 65,
+   "rate": 35
+  },
+  {
+   "dn": 80,
+   "rate": 35
+  },
+  {
+   "dn": 100,
+   "rate": 35
+  },
+  {
+   "dn": 125,
+   "rate": 50
+  },
+  {
+   "dn": 150,
+   "rate": 50
+  },
+  {
+   "dn": 200,
+   "rate": 83
+  },
+  {
+   "dn": 250,
+   "rate": 109
+  },
+  {
+   "dn": 300,
+   "rate": 157
+  },
+  {
+   "dn": 350,
+   "rate": 177
+  },
+  {
+   "dn": 400,
+   "rate": 248
+  },
+  {
+   "dn": 450,
+   "rate": 303
+  },
+  {
+   "dn": 500,
+   "rate": 350
+  },
+  {
+   "dn": 600,
+   "rate": 529
+  },
+  {
+   "dn": 700,
+   "rate": 1000
+  },
+  {
+   "dn": 750,
+   "rate": 1075
+  },
+  {
+   "dn": 800,
+   "rate": 1280
+  },
+  {
+   "dn": 900,
+   "rate": 1621
+  },
+  {
+   "dn": 1000,
+   "rate": 1957
+  },
+  {
+   "dn": 1100,
+   "rate": 2534
+  },
+  {
+   "dn": 1200,
+   "rate": 3134
+  },
+  {
+   "dn": 1400,
+   "rate": 3734
+  },
+  {
+   "dn": 1500,
+   "rate": 4334
+  },
+  {
+   "dn": 1600,
+   "rate": 4934
+  }
+ ],
+ "categories": [
+  {
+   "name": "DOUBLE SOCKET BEND",
+   "main_gaskets": 2,
+   "branch_gaskets": 0,
+   "cost_per_kg": 92
+  },
+  {
+   "name": "DOUBLE MECH JT BEND W/A",
+   "main_gaskets": 2,
+   "branch_gaskets": 0,
+   "cost_per_kg": 110
+  },
+  {
+   "name": "SOCKET SPIGOT BEND",
+   "main_gaskets": 1,
+   "branch_gaskets": 0,
+   "cost_per_kg": 92
+  },
+  {
+   "name": "DOUBLE SPIGOT BEND",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 92
+  },
+  {
+   "name": "ALL SOCKET TEE",
+   "main_gaskets": 2,
+   "branch_gaskets": 1,
+   "cost_per_kg": 92
+  },
+  {
+   "name": "ALL MECH JT TEE WITH ACC.",
+   "main_gaskets": 2,
+   "branch_gaskets": 1,
+   "cost_per_kg": 110
+  },
+  {
+   "name": "ALL REST SOCKET TEE W/A",
+   "main_gaskets": 2,
+   "branch_gaskets": 1,
+   "cost_per_kg": 92
+  },
+  {
+   "name": "ALL SOCKET INV TEE",
+   "main_gaskets": 2,
+   "branch_gaskets": 1,
+   "cost_per_kg": 92
+  },
+  {
+   "name": "FLANGED REST SOCKET W/A",
+   "main_gaskets": 1,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "FLANGED MECHANICAL SOCKET",
+   "main_gaskets": 1,
+   "branch_gaskets": 0,
+   "cost_per_kg": 110
+  },
+  {
+   "name": "DOUBLE REST SKT REDUCER W/A",
+   "main_gaskets": 2,
+   "branch_gaskets": 0,
+   "cost_per_kg": 92
+  },
+  {
+   "name": "DOUBLE REST SKT FLG BRANCH TEE W/A",
+   "main_gaskets": 2,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "DOUBLE FLANGED BEND",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "FLANGED SPIGOT BEND",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "DBL FLG 90\u00b0 DUCK FOOT BEND",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 110
+  },
+  {
+   "name": "DOUBLE SOCKET DUCK FOOT BEND",
+   "main_gaskets": 2,
+   "branch_gaskets": 0,
+   "cost_per_kg": 110
+  },
+  {
+   "name": "DBL SKT FLG BR TEE",
+   "main_gaskets": 2,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "D FLG SKT BRANCH TEE",
+   "main_gaskets": 0,
+   "branch_gaskets": 1,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "FLANGED SOCKET",
+   "main_gaskets": 1,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "FLANGED SPIGOT",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "DOUBLE SOCKET COLLAR",
+   "main_gaskets": 2,
+   "branch_gaskets": 0,
+   "cost_per_kg": 92
+  },
+  {
+   "name": "DBL MECH JT COLLAR W/ACC",
+   "main_gaskets": 2,
+   "branch_gaskets": 0,
+   "cost_per_kg": 110
+  },
+  {
+   "name": "BLANK FLANGE",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "ALL FLANGED TEE",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "DOUBLE SOCKET REDUCER",
+   "main_gaskets": 1,
+   "branch_gaskets": 1,
+   "cost_per_kg": 92
+  },
+  {
+   "name": "DOUBLE FLANGE REDUCER",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "D F ECCENTRIC REDUCER",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "ALL FLANGED EQU CROSS",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "ALL SOCKET EQU CROSS",
+   "main_gaskets": 2,
+   "branch_gaskets": 2,
+   "cost_per_kg": 92
+  },
+  {
+   "name": "FLANGED BELL MOUTH",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 100
+  },
+  {
+   "name": "PLUG",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "CAP",
+   "main_gaskets": 1,
+   "branch_gaskets": 0,
+   "cost_per_kg": 92
+  },
+  {
+   "name": "DOUBLE SOCKET INV TEE",
+   "main_gaskets": 2,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "ALL FLANGED INV TEE",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "ALL FLANGED RADIAL TEE",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "ALL FLANGED Y TEE",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "ALL FLG 45\u00b0 ANGLE BR TEE",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "DISMANTLING JT WITH ACC. DN",
+   "main_gaskets": 1,
+   "branch_gaskets": 0,
+   "cost_per_kg": 110
+  },
+  {
+   "name": "MECHANICAL GLAND",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 110
+  },
+  {
+   "name": "LOOSE FLANGE (SET) DN",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "LOCKING PLATE",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "REDUCING FLANGE",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "REDUCING FLANGE TYPE A",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "REDUCING FLANGE TYPE B",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "WELDABLE FLANGE SN",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 92
+  },
+  {
+   "name": "WELDABLE FLANGE LN",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 92
+  },
+  {
+   "name": "PUDDLE FLANGE",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  },
+  {
+   "name": "FLANGED ADAPTOR",
+   "main_gaskets": 1,
+   "branch_gaskets": 0,
+   "cost_per_kg": 110
+  },
+  {
+   "name": "DOUBLE REST SOCKET BEND W/A",
+   "main_gaskets": 2,
+   "branch_gaskets": 0,
+   "cost_per_kg": 92
+  },
+  {
+   "name": "DBL FLG LONG RADIUS BEND",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 110
+  },
+  {
+   "name": "MJ RUBBER GASKET DN",
+   "main_gaskets": 0,
+   "branch_gaskets": 0,
+   "cost_per_kg": 92
+  },
+  {
+   "name": "SOCKET FLANGE REDUCER",
+   "main_gaskets": 1,
+   "branch_gaskets": 0,
+   "cost_per_kg": 95
+  }
+ ],
+ "barrels": [
+  {
+   "class": "K9",
+   "dn": 80,
+   "rate": 80,
+   "kg_m": 12.2,
+   "gasket_pct": 2
+  },
+  {
+   "class": "K9",
+   "dn": 100,
+   "rate": 62,
+   "kg_m": 15.1,
+   "gasket_pct": 2
+  },
+  {
+   "class": "K9",
+   "dn": 125,
+   "rate": 61,
+   "kg_m": 18.9,
+   "gasket_pct": 2
+  },
+  {
+   "class": "K9",
+   "dn": 150,
+   "rate": 59,
+   "kg_m": 22.8,
+   "gasket_pct": 2
+  },
+  {
+   "class": "K9",
+   "dn": 200,
+   "rate": 56,
+   "kg_m": 30.6,
+   "gasket_pct": 2
+  },
+  {
+   "class": "K9",
+   "dn": 250,
+   "rate": 50,
+   "kg_m": 40.2,
+   "gasket_pct": 2
+  },
+  {
+   "class": "K9",
+   "dn": 300,
+   "rate": 50,
+   "kg_m": 50.8,
+   "gasket_pct": 2
+  },
+  {
+   "class": "K9",
+   "dn": 350,
+   "rate": 50,
+   "kg_m": 63.2,
+   "gasket_pct": 2
+  },
+  {
+   "class": "K9",
+   "dn": 400,
+   "rate": 50,
+   "kg_m": 75.2,
+   "gasket_pct": 2
+  },
+  {
+   "class": "K9",
+   "dn": 450,
+   "rate": 50,
+   "kg_m": 89.8,
+   "gasket_pct": 2
+  },
+  {
+   "class": "K9",
+   "dn": 500,
+   "rate": 50,
+   "kg_m": 104.3,
+   "gasket_pct": 2
+  },
+  {
+   "class": "K9",
+   "dn": 600,
+   "rate": 50,
+   "kg_m": 137.3,
+   "gasket_pct": 2
+  },
+  {
+   "class": "K9",
+   "dn": 700,
+   "rate": 50,
+   "kg_m": 173.9,
+   "gasket_pct": 3
+  },
+  {
+   "class": "K9",
+   "dn": 750,
+   "rate": 50,
+   "kg_m": 190.4,
+   "gasket_pct": 3
+  },
+  {
+   "class": "K9",
+   "dn": 800,
+   "rate": 50,
+   "kg_m": 215.2,
+   "gasket_pct": 3
+  },
+  {
+   "class": "K9",
+   "dn": 900,
+   "rate": 50,
+   "kg_m": 260.2,
+   "gasket_pct": 3
+  },
+  {
+   "class": "K9",
+   "dn": 1000,
+   "rate": 50,
+   "kg_m": 309.3,
+   "gasket_pct": 3
+  },
+  {
+   "class": "K9",
+   "dn": 1200,
+   "rate": 50,
+   "kg_m": 419.8,
+   "gasket_pct": 3
+  },
+  {
+   "class": "K12",
+   "dn": 80,
+   "rate": 95,
+   "kg_m": 15,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 100,
+   "rate": 95,
+   "kg_m": 18,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 125,
+   "rate": 95,
+   "kg_m": 23,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 150,
+   "rate": 95,
+   "kg_m": 30,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 200,
+   "rate": 95,
+   "kg_m": 40,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 250,
+   "rate": 95,
+   "kg_m": 54,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 300,
+   "rate": 95,
+   "kg_m": 69,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 350,
+   "rate": 95,
+   "kg_m": 85,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 400,
+   "rate": 95,
+   "kg_m": 102,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 450,
+   "rate": 95,
+   "kg_m": 121,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 500,
+   "rate": 95,
+   "kg_m": 141,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 600,
+   "rate": 95,
+   "kg_m": 186,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 700,
+   "rate": 95,
+   "kg_m": 236,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 750,
+   "rate": 95,
+   "kg_m": 263,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 800,
+   "rate": 95,
+   "kg_m": 292,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 900,
+   "rate": 95,
+   "kg_m": 353,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 1000,
+   "rate": 95,
+   "kg_m": 419,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 1100,
+   "rate": 95,
+   "kg_m": 492,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 1200,
+   "rate": 95,
+   "kg_m": 570,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 1400,
+   "rate": 95,
+   "kg_m": 810,
+   "gasket_pct": 0
+  },
+  {
+   "class": "K12",
+   "dn": 1600,
+   "rate": 95,
+   "kg_m": 925,
+   "gasket_pct": 0
+  }
+ ],
+ "process_costs": [
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 80,
+   "cost": 1321.3333
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 100,
+   "cost": 1321.3333
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 150,
+   "cost": 1453.1111
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 200,
+   "cost": 1555.8333
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 250,
+   "cost": 1827.6786
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 300,
+   "cost": 1997.2321
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 350,
+   "cost": 2363.4286
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 400,
+   "cost": 2699.4242
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 450,
+   "cost": 3338.3333
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 500,
+   "cost": 3533.8824
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 600,
+   "cost": 5529.6667
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 700,
+   "cost": 6404.0152
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 800,
+   "cost": 7931.3889
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 900,
+   "cost": 10886.6667
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 1000,
+   "cost": 12016.6667
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 1100,
+   "cost": 14420.0
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 1200,
+   "cost": 17304.0
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 750,
+   "cost": 7931.3889
+  },
+  {
+   "process": "WELDING DOMESTIC",
+   "dn": 125,
+   "cost": 1387.22
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 80,
+   "cost": 3069.7
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 100,
+   "cost": 3069.7
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 150,
+   "cost": 4276.4667
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 200,
+   "cost": 5504.9714
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 250,
+   "cost": 6447.7
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 300,
+   "cost": 7750.2
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 350,
+   "cost": 9714.3
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 400,
+   "cost": 11126.5629
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 450,
+   "cost": 12997.1
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 500,
+   "cost": 15583.8
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 600,
+   "cost": 19554.7
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 700,
+   "cost": 23465.64
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 800,
+   "cost": 28158.768
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 900,
+   "cost": 33790.5216
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 1000,
+   "cost": 40548.6259
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 1100,
+   "cost": 48658.3511
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 1200,
+   "cost": 58390.0213
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 750,
+   "cost": 28158.768
+  },
+  {
+   "process": "WELDING EXPORT",
+   "dn": 125,
+   "cost": 3673.08
+  },
+  {
+   "process": "THREADING",
+   "dn": 80,
+   "cost": 155.7
+  },
+  {
+   "process": "THREADING",
+   "dn": 100,
+   "cost": 155.7
+  },
+  {
+   "process": "THREADING",
+   "dn": 150,
+   "cost": 207.9
+  },
+  {
+   "process": "THREADING",
+   "dn": 200,
+   "cost": 260
+  },
+  {
+   "process": "THREADING",
+   "dn": 250,
+   "cost": 312.5
+  },
+  {
+   "process": "THREADING",
+   "dn": 300,
+   "cost": 365.2
+  },
+  {
+   "process": "THREADING",
+   "dn": 350,
+   "cost": 469.8
+  },
+  {
+   "process": "THREADING",
+   "dn": 400,
+   "cost": 573.42
+  },
+  {
+   "process": "THREADING",
+   "dn": 450,
+   "cost": 677.7
+  },
+  {
+   "process": "THREADING",
+   "dn": 500,
+   "cost": 782.4
+  },
+  {
+   "process": "THREADING",
+   "dn": 600,
+   "cost": 1043.1
+  },
+  {
+   "process": "THREADING",
+   "dn": 700,
+   "cost": 1251.72
+  },
+  {
+   "process": "THREADING",
+   "dn": 800,
+   "cost": 1502.064
+  },
+  {
+   "process": "THREADING",
+   "dn": 900,
+   "cost": 1802.4768
+  },
+  {
+   "process": "THREADING",
+   "dn": 1000,
+   "cost": 2162.9722
+  },
+  {
+   "process": "THREADING",
+   "dn": 1100,
+   "cost": 2595.5666
+  },
+  {
+   "process": "THREADING",
+   "dn": 1200,
+   "cost": 3114.6799
+  },
+  {
+   "process": "THREADING",
+   "dn": 750,
+   "cost": 1502.064
+  },
+  {
+   "process": "THREADING",
+   "dn": 125,
+   "cost": 181.8
+  }
+ ],
+ "flange_weights": [
+  {
+   "dn": 80,
+   "pn": 10,
+   "kg": 3.4
+  },
+  {
+   "dn": 80,
+   "pn": 16,
+   "kg": 3.25
+  },
+  {
+   "dn": 100,
+   "pn": 10,
+   "kg": 3.75
+  },
+  {
+   "dn": 100,
+   "pn": 16,
+   "kg": 3.75
+  },
+  {
+   "dn": 100,
+   "pn": 25,
+   "kg": 4.2
+  },
+  {
+   "dn": 125,
+   "pn": 10,
+   "kg": 4.85
+  },
+  {
+   "dn": 125,
+   "pn": 16,
+   "kg": 4.85
+  },
+  {
+   "dn": 150,
+   "pn": 10,
+   "kg": 5.6
+  },
+  {
+   "dn": 150,
+   "pn": 16,
+   "kg": 5.6
+  },
+  {
+   "dn": 150,
+   "pn": 25,
+   "kg": 6.3
+  },
+  {
+   "dn": 150,
+   "pn": 40,
+   "kg": 8.2
+  },
+  {
+   "dn": 200,
+   "pn": 10,
+   "kg": 8
+  },
+  {
+   "dn": 200,
+   "pn": 16,
+   "kg": 7.8
+  },
+  {
+   "dn": 200,
+   "pn": 25,
+   "kg": 9.4
+  },
+  {
+   "dn": 250,
+   "pn": 10,
+   "kg": 11.5
+  },
+  {
+   "dn": 250,
+   "pn": 16,
+   "kg": 11.7
+  },
+  {
+   "dn": 250,
+   "pn": 25,
+   "kg": 14.6
+  },
+  {
+   "dn": 300,
+   "pn": 10,
+   "kg": 14.6
+  },
+  {
+   "dn": 300,
+   "pn": 16,
+   "kg": 15.4
+  },
+  {
+   "dn": 300,
+   "pn": 25,
+   "kg": 19.2
+  },
+  {
+   "dn": 350,
+   "pn": 10,
+   "kg": 18.5
+  },
+  {
+   "dn": 350,
+   "pn": 16,
+   "kg": 21.35
+  },
+  {
+   "dn": 400,
+   "pn": 10,
+   "kg": 22.8
+  },
+  {
+   "dn": 400,
+   "pn": 16,
+   "kg": 27.5
+  },
+  {
+   "dn": 400,
+   "pn": 40,
+   "kg": 64.2
+  },
+  {
+   "dn": 450,
+   "pn": 10,
+   "kg": 24.45
+  },
+  {
+   "dn": 450,
+   "pn": 16,
+   "kg": 30.1
+  },
+  {
+   "dn": 500,
+   "pn": 10,
+   "kg": 30.75
+  },
+  {
+   "dn": 500,
+   "pn": 16,
+   "kg": 44.6
+  },
+  {
+   "dn": 500,
+   "pn": 25,
+   "kg": 58
+  },
+  {
+   "dn": 600,
+   "pn": 10,
+   "kg": 40.4
+  },
+  {
+   "dn": 600,
+   "pn": 16,
+   "kg": 64.2
+  },
+  {
+   "dn": 600,
+   "pn": 25,
+   "kg": 70.7
+  },
+  {
+   "dn": 700,
+   "pn": 10,
+   "kg": 58.5
+  },
+  {
+   "dn": 700,
+   "pn": 16,
+   "kg": 71.9
+  },
+  {
+   "dn": 800,
+   "pn": 10,
+   "kg": 77.3
+  },
+  {
+   "dn": 800,
+   "pn": 16,
+   "kg": 93.7
+  },
+  {
+   "dn": 800,
+   "pn": 25,
+   "kg": 132
+  },
+  {
+   "dn": 900,
+   "pn": 10,
+   "kg": 90.6
+  },
+  {
+   "dn": 900,
+   "pn": 16,
+   "kg": 109.45
+  },
+  {
+   "dn": 1000,
+   "pn": 10,
+   "kg": 114.6
+  },
+  {
+   "dn": 1000,
+   "pn": 16,
+   "kg": 149.9
+  },
+  {
+   "dn": 1200,
+   "pn": 16,
+   "kg": 230
+  }
+ ]
+}

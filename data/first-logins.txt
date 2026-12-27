@@ -1,0 +1,6 @@
+Starting logins. Change each password after first sign-in, then delete this file.
+
+admin	uRtxrqtD
+sales	HcuIQdfb
+pricing	A0R3FVFU
+plant	6PlN0PrE
