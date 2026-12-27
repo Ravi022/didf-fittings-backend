@@ -1,10 +1,8 @@
 import { Router } from 'express';
-import fs from 'node:fs';
-import path from 'node:path';
-import crypto from 'node:crypto';
-import { all, get, run, bad, HttpError, audit, setting, DEFAULT_SETTINGS, DATA_DIR } from '../db.js';
+import { enqueueImport, enqueueUpload, importStatus } from '../imports.js';
+import { prepareUpload } from '../storage.js';
+import { all, get, run, bad, HttpError, audit, setting, DEFAULT_SETTINGS } from '../db.js';
 import { allow, hash, listUsers, lookUp, seal, setPassword } from '../auth.js';
-import { importOrderFile } from '../excel/read.js';
 import { parseItem } from '../parse.js';
 import { cleanParams, upload } from './sales.js';
 
@@ -35,10 +33,20 @@ r.put('/items', allow('pricing'), (req, res) => {
   const d = String(req.body.description ?? '').replace(/\s+/g, ' ').trim(), w = Number(req.body.weight); if (!d) throw bad('Enter the description'); if (!(w > 0)) throw bad('Enter the weight per piece');
   run('INSERT INTO items(code,description,match_key,weight) VALUES(?,?,?,?) ON CONFLICT(description) DO UPDATE SET weight=excluded.weight, code=COALESCE(excluded.code,code)', String(req.body.code ?? '').trim() || null, d, parseItem(d).key, w); audit(req.user, `Set weight: ${d}`, 'item', null); res.json({ ok: true });
 });
+r.post('/import/order-file/upload', allow(), async (req, res) => {
+  res.json(await prepareUpload(req.user.id, req.body.size));
+});
 r.post('/import/order-file', allow(), upload.single('file'), async (req, res) => {
+  if (req.is('application/json')) {
+    const jobId = enqueueUpload(req.body.uploadId, req.body.commit === true, req.user);
+    return res.status(202).json({ jobId });
+  }
   if (!req.file) throw bad('Choose the Order & Idle workbook');
-  const f = path.join(DATA_DIR, `import-${crypto.randomUUID()}.xlsx`); fs.writeFileSync(f, req.file.buffer);
-  try { const commit = req.body.commit === '1', out = await importOrderFile(f, { commit }); if (commit) audit(req.user, `Imported order file (${out.lines} lines)`, 'import', null); res.json({ ...out, saved: commit }); } finally { fs.rmSync(f, { force: true }); }
+  const jobId = await enqueueImport(req.file.buffer, req.body.commit === '1', req.user);
+  res.status(202).json({ jobId });
+});
+r.get('/import/order-file/:id', allow(), (req, res) => {
+  res.json(importStatus(req.params.id, req.user.id));
 });
 
 r.get('/users', allow(), (_q, res) => res.json(listUsers()));

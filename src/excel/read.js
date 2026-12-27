@@ -1,6 +1,6 @@
 import ExcelJS from 'exceljs';
 import fs from 'node:fs';
-import { all, get, run, tx, bad } from '../db.js';
+import { all, get, run, tx, bad, today } from '../db.js';
 import { parseItem } from '../parse.js';
 import { itemNumber } from '../quote.js';
 
@@ -21,7 +21,7 @@ const str = (v) => { const s = val(v); return s == null || s === '' || s === 0 |
 
 const UNREADABLE = 'This file could not be read. It may be damaged or only partly copied. Open it in Excel, save it as .xlsx and try again.';
 /** An .xlsx is a zip whose index sits at the end. The streaming reader waits forever on a cut-off file, so check first. */
-function checkWhole(buf) {
+export function checkWhole(buf) {
   const at = buf.lastIndexOf('PK\x05\x06', undefined, 'latin1');
   if (at < 0 || at + 22 > buf.length) throw bad(UNREADABLE);
   const size = buf.readUInt32LE(at + 12), start = buf.readUInt32LE(at + 16);
@@ -88,13 +88,37 @@ export function readText(text) {
 }
 
 /** The daily "Order & Idle File": loads the weight master and the live order book as opening balances. */
-export async function importOrderFile(file, { commit = true } = {}) {
-  checkWhole(fs.readFileSync(file));
+function insertRows(target, rows, suffix = '') {
+  if (!rows.length) return;
+  const tuple = '(' + rows[0].map(() => '?').join(',') + ')';
+  for (let offset = 0; offset < rows.length; offset += 64) {
+    const batch = rows.slice(offset, offset + 64);
+    run('INSERT INTO ' + target + ' VALUES ' + batch.map(() => tuple).join(',') + ' ' + suffix, ...batch.flat());
+  }
+}
+
+async function* orderSheets(file) {
+  const bytes = fs.readFileSync(file);
+  checkWhole(bytes);
+  // The streaming reader can emit small worksheets before reading their names.
+  if (bytes.length < 256 * 1024) {
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(bytes);
+    for (const sheet of workbook.worksheets) {
+      yield { name: sheet.name, *[Symbol.iterator]() {
+        for (let i = 1; i <= sheet.rowCount; i++) yield sheet.getRow(i);
+      } };
+    }
+    return;
+  }
+  yield* new ExcelJS.stream.xlsx.WorkbookReader(file, { worksheets: 'emit', sharedStrings: 'cache', styles: 'cache', hyperlinks: 'ignore' });
+}
+
+export async function importOrderFile(file, { commit = true, onSaved } = {}) {
   const items = new Map(), rows = [];
   let head = null, sawSummary = false;
-  const reader = new ExcelJS.stream.xlsx.WorkbookReader(file, { worksheets: 'emit', sharedStrings: 'cache', styles: 'cache', hyperlinks: 'ignore' });
   try {
-    for await (const ws of reader) {
+    for await (const ws of orderSheets(file)) {
       if (ws.name === 'Summary') {
         sawSummary = true;
         for await (const row of ws) {
@@ -157,16 +181,31 @@ export async function importOrderFile(file, { commit = true } = {}) {
     if (used) throw bad('Plant entries have already been made against the imported orders, so the order book cannot be replaced. From here on, record movements in the app.');
     const live = all("SELECT so_no,customer,live_at FROM orders WHERE source='import' AND live_at IS NOT NULL"), liveItems = all("SELECT o.so_no,o.customer,l.line_no,l.description,l.item_live FROM order_lines l JOIN orders o ON o.id=l.order_id WHERE o.source='import' AND l.item_live IS NOT NULL");
     run("DELETE FROM orders WHERE source='import'");
-    for (const [d, i] of items) run('INSERT INTO items(code,description,match_key,weight,unit) VALUES(?,?,?,?,?) ON CONFLICT(description) DO UPDATE SET code=excluded.code,match_key=excluded.match_key,weight=COALESCE(excluded.weight,weight),unit=excluded.unit', i.code, d, parseItem(d).key, i.weight, i.unit);
+    const weights = Array.from(items, ([description, item]) =>
+      [item.code, description, parseItem(description).key, item.weight, item.unit]);
+    insertRows('items(code,description,match_key,weight,unit)', weights,
+      'ON CONFLICT(description) DO UPDATE SET code=excluded.code,match_key=excluded.match_key,weight=COALESCE(excluded.weight,weight),unit=excluded.unit');
+
     let n = 0;
-    for (const o of orders.values()) {
-      const id = Number(run(`INSERT INTO orders(order_no,kind,source,status,so_no,po_no,po_date,customer,country,market,incoterm,sales_person,inspection_agency,raised_at) VALUES(?,?,'import','raised',?,?,?,?,?,?,?,?,?,date('now'))`,
-        o.idle ? 'IDLE' : `OB-${String(++n).padStart(3, '0')}`, o.idle ? 'idle' : 'order', o.so, o.po, o.poDate, o.cust, o.country, o.market, o.inco, o.person, o.agency).lastInsertRowid);
-      for (const l of o.lines) run('INSERT INTO order_lines(order_id,line_no,batch_no,material_code,description,unit,coating,qty,weight,rate,open_dispatch,open_finish,open_process,open_short) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-        id, l.line, l.batch, l.code, l.desc, l.unit, l.coating, l.qty, l.wt, l.rate, l.disp, l.finish, l.process, l.short);
+    const headers = [];
+    for (const order of orders.values()) {
+      order.number = order.idle ? 'IDLE' : 'OB-' + String(++n).padStart(3, '0');
+      headers.push([order.number, order.idle ? 'idle' : 'order', 'import', 'raised', order.so,
+        order.po, order.poDate, order.cust, order.country, order.market, order.inco, order.person, order.agency, today()]);
     }
+    insertRows('orders(order_no,kind,source,status,so_no,po_no,po_date,customer,country,market,incoterm,sales_person,inspection_agency,raised_at)', headers);
+    const ids = new Map(all("SELECT id,order_no FROM orders WHERE source='import'").map(row => [row.order_no, row.id]));
+    const details = [];
+    for (const order of orders.values()) {
+      const id = ids.get(order.number);
+      for (const l of order.lines) {
+        details.push([id, l.line, l.batch, l.code, l.desc, l.unit, l.coating, l.qty, l.wt, l.rate, l.disp, l.finish, l.process, l.short]);
+      }
+    }
+    insertRows('order_lines(order_id,line_no,batch_no,material_code,description,unit,coating,qty,weight,rate,open_dispatch,open_finish,open_process,open_short)', details);
     for (const o of live) run("UPDATE orders SET live_at=? WHERE source='import' AND so_no=? AND customer=?", o.live_at, o.so_no, o.customer);
     for (const l of liveItems) run("UPDATE order_lines SET item_live=? WHERE line_no IS ? AND description=? AND order_id IN (SELECT id FROM orders WHERE source='import' AND so_no IS ? AND customer=?)", l.item_live, l.line_no, l.description, l.so_no, l.customer);
+    onSaved?.(report);
   });
   return report;
 }

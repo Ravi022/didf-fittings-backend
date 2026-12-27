@@ -1,0 +1,10 @@
+data/
+node_modules/
+test/
+scripts/
+.env
+.env.*
+*.db
+*.db-*
+*.key
+first-logins.txt

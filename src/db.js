@@ -1,17 +1,52 @@
+import { workerData } from 'node:worker_threads';
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
+import os from 'node:os';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const DATA_DIR = process.env.DATA_DIR || path.join(root, 'data');
+export const DATA_DIR = process.env.DATA_DIR || (process.env.VERCEL ? os.tmpdir() : path.join(root, 'data'));
 export const SEED_DIR = path.join(root, 'seed');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
-export const db = new DatabaseSync(process.env.DB_FILE || path.join(DATA_DIR, 'plant.db'));
-db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;`);
+const { TURSO_DATABASE_URL: syncUrl, TURSO_AUTH_TOKEN: authToken } = process.env;
+export const usingTurso = Boolean(syncUrl && authToken);
+if (!usingTurso && (syncUrl || authToken || process.env.VERCEL)) {
+  throw new Error('Configure both TURSO_DATABASE_URL and TURSO_AUTH_TOKEN.');
+}
+
+async function openDatabase() {
+  if (!usingTurso) {
+    const local = new DatabaseSync(process.env.DB_FILE || path.join(DATA_DIR, 'plant.db'));
+    local.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;');
+    return local;
+  }
+  // Each process owns its replica. Turso handles writes and transactions at the primary.
+  const { default: Database } = await import('libsql');
+  const databaseId = createHash('sha256').update(syncUrl).digest('hex').slice(0, 16);
+  const role = workerData?.orderImport ? 'import' : 'api';
+  const file = path.join(DATA_DIR, 'turso-' + databaseId + '-' + role + '.db');
+  const replica = new Database(file, { syncUrl, authToken, readYourWrites: true });
+  process.once('exit', () => replica.close());
+  replica.sync();
+  if (!replica.prepare("SELECT 1 FROM sqlite_master WHERE name='users'").get()) {
+    throw new Error('Initialize Turso with scripts/migrate-turso.js --apply before starting.');
+  }
+  return replica;
+}
+export const db = await openDatabase();
 
 // Databases made before the inspection role: the allowed roles are part of the table, so it has to be rebuilt once.
+// The import worker shares the initialized database. Never rebuild views during a job.
+if (!usingTurso && !workerData?.orderImport) initializeSchema();
+function initializeSchema() {
+db.exec(`CREATE TABLE IF NOT EXISTS import_jobs (
+  id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, actor TEXT NOT NULL,
+  save INTEGER NOT NULL, status TEXT NOT NULL, result TEXT, error TEXT,
+  created INTEGER DEFAULT (unixepoch())
+)`);
 const oldUsers = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'").get()?.sql;
 if (oldUsers && !oldUsers.includes("'inspection'")) {
   db.exec('PRAGMA foreign_keys=OFF; BEGIN IMMEDIATE');
@@ -139,10 +174,16 @@ SELECT b.*, b.qty-b.dispatched-b.short_closed balance,
   MAX(0, b.qty-b.dispatched-b.short_closed-b.process-b.awaiting-b.rework-b.ready) to_cast FROM b;
 `);
 
+}
+
 const cache = new Map();
 const prep = (sql) => { let s = cache.get(sql); if (!s) cache.set(sql, (s = db.prepare(sql))); return s; };
-export const all = (sql, ...p) => prep(sql).all(...p);
-export const get = (sql, ...p) => prep(sql).get(...p);
+function cleanRow(row) {
+  if (row) delete row._metadata;
+  return row;
+}
+export const all = (sql, ...p) => prep(sql).all(...p).map(cleanRow);
+export const get = (sql, ...p) => cleanRow(prep(sql).get(...p));
 export const run = (sql, ...p) => prep(sql).run(...p);
 
 let depth = 0;
@@ -189,7 +230,7 @@ export const DEFAULT_SETTINGS = {
 };
 export const setting = (k) => { const r = get('SELECT value FROM settings WHERE key=?', k); return r ? { ...DEFAULT_SETTINGS[k], ...JSON.parse(r.value) } : DEFAULT_SETTINGS[k]; };
 
-if (!get('SELECT 1 x FROM categories LIMIT 1')) tx(() => {
+if (!usingTurso && !get('SELECT 1 x FROM categories LIMIT 1')) tx(() => {
   const m = JSON.parse(fs.readFileSync(path.join(SEED_DIR, 'masters.json')));
   for (const [t, rows] of Object.entries(m)) for (const r of rows) {
     const k = Object.keys(r);

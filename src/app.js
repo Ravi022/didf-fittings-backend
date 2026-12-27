@@ -1,5 +1,5 @@
 import express from 'express';
-import { HttpError } from './db.js';
+import { db, usingTurso, HttpError } from './db.js';
 import { login, logout, pub, requireUser, setPassword, checkPassword } from './auth.js';
 import sales from './routes/sales.js';
 import plant from './routes/plant.js';
@@ -7,11 +7,16 @@ import admin from './routes/admin.js';
 import dashboard from './routes/dashboard.js';
 
 export const app = express();
+export default app;
 app.disable('x-powered-by');
 app.use(express.json({ limit: '4mb' }));
 app.use((_q, res, next) => { res.set({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); next(); });
 const api = express.Router();
 api.get('/health', (_q, res) => res.json({ ok: true }));
+if (usingTurso) api.use((_req, _res, next) => {
+  db.sync();
+  next();
+});
 api.post('/login', (req, res) => { if (req.headers['x-app'] !== 'ffp') throw new HttpError(403, 'Request refused'); res.json(login(req.body?.username, req.body?.password, res)); });
 api.use(requireUser);
 api.use((req, _res, next) => { req.body ??= {}; next(); });

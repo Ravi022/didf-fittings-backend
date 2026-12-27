@@ -61,6 +61,34 @@ test('access and request checks', async () => {
   assert.equal((await ev(['cast', 1.5])).s, 400); assert.equal((await plant('POST', '/events', { date: '2999-01-01', entries: [{ line_id: L[0].id, type: 'cast', qty: 1 }] })).s, 400);
 });
 
+test('order workbook jobs preview and commit across batch boundaries', { timeout: 15000 }, async () => {
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet('Summary');
+  sheet.getRow(3).values = ['Batch No','Sales Order No','Line No','Material Code','Material Description','Unit','Unit','Sales','Total Order pcs','Total Dispatch','Short Closed','Finish','Finish','Process','Coating','Doc Created Date','Wt./Pcs','Customer Name','Country','INSPECTION AGENCY','PO No.','PO Date','IncoTerms','Rate/Pcs','Sales Person'];
+  for (let i = 1; i <= 130; i++) {
+    sheet.addRow(['B'+i,'SO'+i,i,'M','Test fitting','pc','pc','Domestic',2,0,0,0,0,0,null,null,1,'Customer']);
+  }
+  const file = new Blob([await book.xlsx.writeBuffer()]);
+  for (const save of [false, true]) {
+    const form = new FormData();
+    form.append('file', file, 'orders.xlsx');
+    form.append('commit', save ? '1' : '0');
+    const { jobId } = ok(await admin('POST', '/import/order-file', form), 202);
+    const url = '/import/order-file/' + jobId;
+    assert.equal((await sales('GET', url)).s, 403);
+    let job;
+    do {
+      await new Promise(resolve => setTimeout(resolve, 50));
+      job = ok(await admin('GET', url));
+    } while (['queued', 'running'].includes(job.status));
+    assert.equal(job.status, 'completed', job.error);
+    assert.equal(job.result.lines, 130);
+    assert.equal(job.result.saved, save);
+    assert.equal(get("SELECT count(*) n FROM orders o JOIN order_lines l ON o.id=l.order_id WHERE o.source='import' AND o.so_no='SO'||l.line_no").n, save ? 130 : 0);
+  }
+  run("DELETE FROM orders WHERE source='import'");
+});
+
 test('a cut-off workbook is refused at once instead of hanging', async () => {
   const wb = new ExcelJS.Workbook(); wb.addWorksheet('Summary').addRow(['x']); const whole = Buffer.from(await wb.xlsx.writeBuffer());
   for (const bytes of [whole.subarray(0, whole.length / 2), Buffer.from('not a workbook')]) {
