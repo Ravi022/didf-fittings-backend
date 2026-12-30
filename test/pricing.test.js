@@ -1,16 +1,17 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { fixture, seedItems } from './setup.js';
-const { priceLine, defaultParams } = await import('../src/quote.js');
+const { priceLine, defaultParams, loadMasters } = await import('../src/quote.js');
 const { costSheet, amountInWords, round, priceFitting } = await import('../src/pricing.js');
 const { parseItem } = await import('../src/parse.js');
 const { readText } = await import('../src/excel/read.js');
 await seedItems();
-const P = defaultParams('EXPORT');
+const P = await defaultParams('EXPORT');
+const data = await loadMasters([...fixture.map(([description]) => description), 'SPECIAL CASTING 300 PN-16', 'FLANGED ADAPTOR 500 PN-16']);
 // Net realisation typed by hand in the original pipe sheet for the 5 m pipes (Rs/kg)
 const BY_HAND = { 'DBL FLG WELD PIPE 80 X 5000 PN-16': 152.2, 'DBL FLG WELD PIPE 500 X 5000 PN-16': 97.8, 'FLG SPG WELD PIPE 500 X 5000 PN-16': 97.8 };
 
 test('reproduces quotation EXP-2627-375 to the cent', () => {
-  const lines = fixture.map(([description, qty, w]) => priceLine({ description, qty, weight: /ADAPTOR 500/.test(description) ? w : null, target_nr: BY_HAND[description] ?? null, manual_rate: null }, P));
+  const lines = fixture.map(([description, qty, w]) => priceLine({ description, qty, weight: /ADAPTOR 500/.test(description) ? w : null, target_nr: BY_HAND[description] ?? null, manual_rate: null }, P, data));
   lines.forEach((l, i) => { assert.equal(l.weight, fixture[i][2], l.description); assert.equal(l.rate, fixture[i][3], l.description); });
   const cs = costSheet(lines, P);
   cs.lines.forEach((l, i) => assert.equal(l.unit, fixture[i][4], fixture[i][0]));
@@ -33,8 +34,8 @@ test('quotation and SAP spellings are the same item', () => {
   assert.equal(parseItem('ALL FLANGED TEE 500 X 80 PN-16').branch, 80);
 });
 test('missing data is reported, never priced at zero silently', () => {
-  assert.match(priceLine({ description: 'SPECIAL CASTING 300 PN-16', qty: 1, weight: 10, target_nr: null, manual_rate: null }, P).problem, /rate master/);
-  assert.match(priceLine({ description: 'FLANGED ADAPTOR 500 PN-16', qty: 1, weight: null, target_nr: null, manual_rate: null }, P).problem, /Weight/);
+  assert.match(priceLine({ description: 'SPECIAL CASTING 300 PN-16', qty: 1, weight: 10, target_nr: null, manual_rate: null }, P, data).problem, /rate master/);
+  assert.match(priceLine({ description: 'FLANGED ADAPTOR 500 PN-16', qty: 1, weight: null, target_nr: null, manual_rate: null }, P, data).problem, /Weight/);
 });
 test('pasted text and rounding', () => {
   assert.deepEqual(readText('3.1\tBLANK FLANGE 300 PN-16\t2\nDOUBLE SOCKET BEND 500 X 45 - 6 nos\nBLANK FLANGE 500 PN-16').lines.map((l) => [l.boq_no, l.description, l.qty]), [['3.1', 'BLANK FLANGE 300 PN-16', 2], [null, 'DOUBLE SOCKET BEND 500 X 45', 6]]);

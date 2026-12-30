@@ -4,11 +4,11 @@ import { clean } from './parse.js';
 
 /** Pieces that can leave now: accepted at inspection and still owed to the customer. */
 const canGo = (l) => Math.max(0, Math.min(l.ready, l.balance));
-export const readyLines = (orderId) => all('SELECT id,line_no,description,batch_no,material_code,coating,weight,balance,ready,item_live FROM line_status WHERE order_id=? AND ready>0 ORDER BY item_live IS NULL,line_no,id', orderId).map((l) => ({ ...l, can: canGo(l) }));
+export const readyLines = async (orderId) => (await all('SELECT id,line_no,description,batch_no,material_code,coating,weight,balance,ready,item_live FROM line_status WHERE order_id=? AND ready>0 ORDER BY item_live IS NULL,line_no,id', orderId)).map((l) => ({ ...l, can: canGo(l) }));
 
 /** input: [{row, id, batch, code, description, qty}] */
-export function matchDispatch(orderId, input) {
-  const lines = all('SELECT id,line_no,description,batch_no,material_code,balance,ready FROM line_status WHERE order_id=?', orderId), byId = new Map(lines.map((l) => [l.id, l]));
+export async function matchDispatch(orderId, input) {
+  const lines = await all('SELECT id,line_no,description,batch_no,material_code,balance,ready FROM line_status WHERE order_id=?', orderId), byId = new Map(lines.map((l) => [l.id, l]));
   const out = new Map(), problems = [], has = (v) => v != null && v !== '', same = (a, b) => String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase();
   for (const x of input) {
     if (has(x.id) && !has(x.qty)) continue; // a row of the template that was left empty: not in this dispatch

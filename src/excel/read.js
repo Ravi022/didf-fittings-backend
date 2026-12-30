@@ -1,6 +1,6 @@
 import ExcelJS from 'exceljs';
 import fs from 'node:fs';
-import { all, get, run, tx, bad, today } from '../db.js';
+import { all, get, run, tx, bad, today, insertRows } from '../db.js';
 import { parseItem } from '../parse.js';
 import { itemNumber } from '../quote.js';
 
@@ -88,15 +88,6 @@ export function readText(text) {
 }
 
 /** The daily "Order & Idle File": loads the weight master and the live order book as opening balances. */
-function insertRows(target, rows, suffix = '') {
-  if (!rows.length) return;
-  const tuple = '(' + rows[0].map(() => '?').join(',') + ')';
-  for (let offset = 0; offset < rows.length; offset += 64) {
-    const batch = rows.slice(offset, offset + 64);
-    run('INSERT INTO ' + target + ' VALUES ' + batch.map(() => tuple).join(',') + ' ' + suffix, ...batch.flat());
-  }
-}
-
 async function* orderSheets(file) {
   const bytes = fs.readFileSync(file);
   checkWhole(bytes);
@@ -175,16 +166,16 @@ export async function importOrderFile(file, { commit = true, onSaved } = {}) {
   for (const [k, n] of noCustomer) warnings.unshift(`${k}: ${n} lines have no customer name; loaded as "CUSTOMER NOT SET". Open the order to fill it in`);
   const report = { items: items.size, orders: [...orders.values()].filter((o) => !o.idle).length, lines, idleLines: orders.get('IDLE')?.lines.length ?? 0, warnings };
   if (!commit) return report;
-  tx(() => {
-    const used = get(`SELECT COUNT(*) n FROM events e JOIN order_lines l ON l.id=e.line_id JOIN orders o ON o.id=l.order_id WHERE o.source='import'`).n
-      + get(`SELECT COUNT(*) n FROM dispatches d JOIN orders o ON o.id=d.order_id WHERE o.source='import'`).n;
+  await tx(async () => {
+    const used = (await get(`SELECT COUNT(*) n FROM events e JOIN order_lines l ON l.id=e.line_id JOIN orders o ON o.id=l.order_id WHERE o.source='import'`)).n
+      + (await get(`SELECT COUNT(*) n FROM dispatches d JOIN orders o ON o.id=d.order_id WHERE o.source='import'`)).n;
     if (used) throw bad('Plant entries have already been made against the imported orders, so the order book cannot be replaced. From here on, record movements in the app.');
-    const live = all("SELECT so_no,customer,live_at FROM orders WHERE source='import' AND live_at IS NOT NULL"), liveItems = all("SELECT o.so_no,o.customer,l.line_no,l.description,l.item_live FROM order_lines l JOIN orders o ON o.id=l.order_id WHERE o.source='import' AND l.item_live IS NOT NULL");
-    run("DELETE FROM orders WHERE source='import'");
+    const live = await all("SELECT so_no,customer,live_at FROM orders WHERE source='import' AND live_at IS NOT NULL"), liveItems = await all("SELECT o.so_no,o.customer,l.line_no,l.description,l.item_live FROM order_lines l JOIN orders o ON o.id=l.order_id WHERE o.source='import' AND l.item_live IS NOT NULL");
+    await run("DELETE FROM orders WHERE source='import'");
     const weights = Array.from(items, ([description, item]) =>
       [item.code, description, parseItem(description).key, item.weight, item.unit]);
-    insertRows('items(code,description,match_key,weight,unit)', weights,
-      'ON CONFLICT(description) DO UPDATE SET code=excluded.code,match_key=excluded.match_key,weight=COALESCE(excluded.weight,weight),unit=excluded.unit');
+    await insertRows('items(code,description,match_key,weight,unit)', weights,
+      'ON CONFLICT(description) DO UPDATE SET code=excluded.code,match_key=excluded.match_key,weight=COALESCE(excluded.weight,items.weight),unit=excluded.unit');
 
     let n = 0;
     const headers = [];
@@ -193,8 +184,8 @@ export async function importOrderFile(file, { commit = true, onSaved } = {}) {
       headers.push([order.number, order.idle ? 'idle' : 'order', 'import', 'raised', order.so,
         order.po, order.poDate, order.cust, order.country, order.market, order.inco, order.person, order.agency, today()]);
     }
-    insertRows('orders(order_no,kind,source,status,so_no,po_no,po_date,customer,country,market,incoterm,sales_person,inspection_agency,raised_at)', headers);
-    const ids = new Map(all("SELECT id,order_no FROM orders WHERE source='import'").map(row => [row.order_no, row.id]));
+    await insertRows('orders(order_no,kind,source,status,so_no,po_no,po_date,customer,country,market,incoterm,sales_person,inspection_agency,raised_at)', headers);
+    const ids = new Map((await all("SELECT id,order_no FROM orders WHERE source='import'")).map(row => [row.order_no, row.id]));
     const details = [];
     for (const order of orders.values()) {
       const id = ids.get(order.number);
@@ -202,11 +193,12 @@ export async function importOrderFile(file, { commit = true, onSaved } = {}) {
         details.push([id, l.line, l.batch, l.code, l.desc, l.unit, l.coating, l.qty, l.wt, l.rate, l.disp, l.finish, l.process, l.short]);
       }
     }
-    insertRows('order_lines(order_id,line_no,batch_no,material_code,description,unit,coating,qty,weight,rate,open_dispatch,open_finish,open_process,open_short)', details);
-    for (const o of live) run("UPDATE orders SET live_at=? WHERE source='import' AND so_no=? AND customer=?", o.live_at, o.so_no, o.customer);
-    for (const l of liveItems) run("UPDATE order_lines SET item_live=? WHERE line_no IS ? AND description=? AND order_id IN (SELECT id FROM orders WHERE source='import' AND so_no IS ? AND customer=?)", l.item_live, l.line_no, l.description, l.so_no, l.customer);
-    onSaved?.(report);
+    await insertRows('order_lines(order_id,line_no,batch_no,material_code,description,unit,coating,qty,weight,rate,open_dispatch,open_finish,open_process,open_short)', details);
+    for (const o of live) await run("UPDATE orders SET live_at=? WHERE source='import' AND so_no IS NOT DISTINCT FROM ? AND customer=?", o.live_at, o.so_no, o.customer);
+    for (const l of liveItems) await run("UPDATE order_lines SET item_live=? WHERE line_no IS NOT DISTINCT FROM ? AND description=? AND order_id IN (SELECT id FROM orders WHERE source='import' AND so_no IS NOT DISTINCT FROM ? AND customer=?)", l.item_live, l.line_no, l.description, l.so_no, l.customer);
+    await onSaved?.(report);
   });
+  await run('ANALYZE items, orders, order_lines, line_totals').catch((error) => console.error('Workbook imported, but ANALYZE failed:', error.message));
   return report;
 }
 
@@ -263,9 +255,9 @@ export async function readPlantSheet(buffer) {
     const filled = PLANT_COLS.map(([h, type]) => [h, type, cell(h.toLowerCase())]).filter(([, , q]) => q != null && q !== '' && q !== 0);
     if (!filled.length) continue;
     const id = Number(cell('line id')), batch = cell('batch no');
-    let line = id ? get('SELECT id FROM order_lines WHERE id=?', id) : null;
-    if (line && batch && get('SELECT batch_no FROM order_lines WHERE id=?', id).batch_no !== String(batch)) line = null;
-    if (!line && batch) { const m = all('SELECT id FROM order_lines WHERE batch_no=?', String(batch)); if (m.length === 1) line = m[0]; else if (m.length > 1) { errors.push(`Row ${r}: batch ${batch} is on ${m.length} lines; use the Line ID`); continue; } }
+    let line = Number.isSafeInteger(id) && id > 0 ? await get('SELECT id,batch_no FROM order_lines WHERE id=?', id) : null;
+    if (line && batch && line.batch_no !== String(batch)) line = null;
+    if (!line && batch) { const m = await all('SELECT id FROM order_lines WHERE batch_no=?', String(batch)); if (m.length === 1) line = m[0]; else if (m.length > 1) { errors.push(`Row ${r}: batch ${batch} is on ${m.length} lines; use the Line ID`); continue; } }
     if (!line) { errors.push(`Row ${r}: line ${id || batch || '(blank)'} was not found`); continue; }
     for (const [h, type, q] of filled) {
       if (!(Number(q) > 0) || !Number.isInteger(Number(q))) errors.push(`Row ${r}: ${h} "${q}" is not a whole number`);
